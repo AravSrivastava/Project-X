@@ -11,6 +11,8 @@ add_executable( bl
     src/Command.cpp
     src/FileStatus.cpp
     src/ArgumentParser.cpp
+    src/Process.cpp
+    src/Compiler.cpp
 )
 
 target_include_directories(bl PRIVATE include)
