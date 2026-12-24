@@ -3,7 +3,7 @@
 #include <csignal>
 #include <sys/wait.h>
 #include <cstdio>
-
+#include <sys/resource.h>
 int main(){
     int status;    
     pid_t pid = fork();

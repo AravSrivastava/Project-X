@@ -1,7 +1,20 @@
+# Build artifacts
 build/
+*.o
+*.out
+*.dSYM/
+
+# Local executables
+/asd
+/hello
+/memory
+/process
+/testProcess
+/exec_test
+
+# macOS
 .DS_Store
+
+# Editor files
 .vscode/
 .cache/
-*.o
-*.dSYM/
-process

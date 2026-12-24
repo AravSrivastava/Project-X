@@ -4,6 +4,13 @@
 #include <string>
 
 
-int executeProcess(std::vector<std::string> arguments);
+
+struct ProcessResult{
+    int exitCode;
+    int signal = 0;
+    long peakMemory;
+};
+
+ProcessResult executeProcess(std::vector<std::string> arguments);
 
 

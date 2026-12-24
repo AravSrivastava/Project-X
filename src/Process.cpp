@@ -1,12 +1,14 @@
 #include "../include/Process.hpp"
-#include <csignal>
+
 #include <sys/wait.h>
 #include <unistd.h>
 #include <cstdio>
+#include <sys/resource.h>
 
-int executeProcess(std::vector<std::string> arguments){
-    if(arguments.size() < 1){
-        return 1;
+
+ProcessResult executeProcess(std::vector<std::string> arguments){
+    if(arguments.empty()){
+        return {1,0};
     }
     std::vector<char* > args;
     for(auto& x : arguments){
@@ -17,7 +19,7 @@ int executeProcess(std::vector<std::string> arguments){
     int status;
     if(pid == -1){
         std::perror("fork failed");
-        return 1;
+        return {1,0 };
     }
     if(pid == 0){
         execvp(args[0], args.data());
@@ -27,14 +29,18 @@ int executeProcess(std::vector<std::string> arguments){
 
     }
     else if (pid > 0){
-        if(waitpid(pid, &status, 0) == -1){
-            std::perror("Wait pid failed");
-            return 1;
+        struct rusage usage{};
+        if(wait4(pid, &status, 0, &usage) == -1){
+            std::perror("Wait4 failed");
+            return {1,0};
         }
 
-        if(WIFEXITED(status)) return WEXITSTATUS(status);
-        else if (WIFSIGNALED(status)) return WTERMSIG(status) + 128;
+        if(WIFEXITED(status)) return {WEXITSTATUS(status),0,usage.ru_maxrss};
+        else if (WIFSIGNALED(status)){
+            int signal = WTERMSIG(status);
+            return {WTERMSIG(status) + 128,signal,  usage.ru_maxrss};
+    }
 
     }
-    return 1;
+    return {1,0};
 }

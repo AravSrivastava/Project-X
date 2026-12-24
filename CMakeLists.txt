@@ -13,6 +13,7 @@ add_executable( bl
     src/ArgumentParser.cpp
     src/Process.cpp
     src/Compiler.cpp
+    src/Session.cpp
 )
 
 target_include_directories(bl PRIVATE include)

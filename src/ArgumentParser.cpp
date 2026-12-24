@@ -7,29 +7,35 @@
 #include <filesystem>
 
 bool parseArguments(int argc, const char** argv, Config& config) {
-    if (argc < 2) return false;
+    if (argc < 2) {
+        std:: cerr << "Error: Missing command\n";
+        return false;
+    }
 
     config.command_ = parseCommand(argv[1]);
 
     switch (config.command_) {
         case Command::run:
         case Command::build: {
-            if (argc < 3) return false;
+            if (argc < 3) {
+                
+                return false;
+            }
 
             std::filesystem::path filepath = argv[2];
             FileStatus file_status = validateFile(filepath);
 
             switch (file_status) {
                 case FileStatus::NotFound:
-                    std::cerr << "File not found.\n";
+                    std::cerr << "Error: File not found: '"<<filepath<<"\n";
                     return false;
 
                 case FileStatus::NotRegularFile:
-                    std::cerr << "Not a regular file.\n";
+                    std::cerr << "Error: Not a regular file." <<  filepath << "\n";
                     return false;
 
                 case FileStatus::InvalidExtension:
-                    std::cerr << "Invalid extension.\n";
+                    std::cerr << "Error: Expected a .cpp file" <<  filepath << "\n";;
                     return false;
 
                 case FileStatus::Valid:
@@ -49,8 +55,11 @@ bool parseArguments(int argc, const char** argv, Config& config) {
 
                     if (version == "17" or version == "20" or version == "23")
                         config.cppStandard_ = version;
-                    else
+                    else{
+                        std::cerr << "Error: Unsupported C++ standard '" << version
+                                << "'. Supported standards: 17, 20, 23.\n";
                         return false;
+                    }
                 }
                 else if (arg.starts_with("-O")) {
                     std::string_view optimization = arg.substr(2);
@@ -60,10 +69,14 @@ bool parseArguments(int argc, const char** argv, Config& config) {
                         optimization == "2" or
                         optimization == "3")
                         config.optimization_ = optimization;
-                    else
+                    else{
+                        std::cerr << "Error: Invalid optimization level '" << arg
+                                << "'. Expected -O0, -O1, -O2 or -O3.\n";
                         return false;
+                    }
                 }
                 else {
+                    std::cerr << "Error: Unknown Option '"<<arg<<"' \n";
                     return false;
                 }
             }
@@ -75,6 +88,8 @@ bool parseArguments(int argc, const char** argv, Config& config) {
             return true;
 
         case Command::unknown:
+            std::cerr << "Error: Unknown Command '" << argv[1] <<"'\n";    
+            std::cerr << "Run 'bl --help' for usage.\n ";
             return false;
     }
 
